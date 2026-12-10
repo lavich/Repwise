@@ -6,8 +6,6 @@ const variant = (id: string, label: string, ...bands: BandLevel[]): LoadStep => 
 
 // L1+L2 pulls about the same as L3, so only pairs with L3 extend the ladder.
 const BAND_LADDER = [band('L1'), band('L2'), band('L3'), band('L3', 'L1'), band('L3', 'L2')]
-// The press stretches a ~1 m loop from the feet to above the head by half at the start already, so L3 is out of reach there.
-const OVERHEAD_PRESS_LADDER = [band('L1'), band('L2')]
 
 const BAND_CHECK = 'Перед подходом проверьте ленту на надрывы и держите её подальше от лица.'
 const TWO_BANDS = 'Две ленты складывайте рядом и берите вместе, чтобы обе натягивались одинаково.'
@@ -125,7 +123,7 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     repRange: { min: 8, max: 12 },
     perSide: false,
     sets: 3,
-    loadSteps: OVERHEAD_PRESS_LADDER,
+    loadSteps: [band('L1'), band('L2'), band('L3')],
     defaultStepId: 'L1',
     startingPosition:
       'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмите петлю у плеч ладонями вперёд: лента идёт снаружи от предплечий.',
