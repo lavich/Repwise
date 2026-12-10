@@ -48,8 +48,8 @@ describe('exercise catalog', () => {
     expect(EXERCISES[id].loadSteps.slice(0, 5).map((step) => step.id)).toEqual(['L1', 'L2', 'L3', 'L1+L3', 'L2+L3'])
   })
 
-  it('keeps L3 out of the overhead press', () => {
-    expect(EXERCISES['band-overhead-press'].loadSteps.map((step) => step.id)).toEqual(['L1', 'L2'])
+  it('ends the overhead press at L3 without band pairs', () => {
+    expect(EXERCISES['band-overhead-press'].loadSteps.map((step) => step.id)).toEqual(['L1', 'L2', 'L3'])
   })
 
   it.each([
