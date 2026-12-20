@@ -1,4 +1,4 @@
-import { EXERCISES } from './exercises'
+import { EXERCISES, isPerSide } from './exercises'
 import { WORKOUTS } from './program'
 import type {
   ExerciseId,
@@ -25,7 +25,7 @@ export function createSession({ id, workoutId, progression, now }: CreateSession
       stepId: progression[exerciseId].stepId,
       repMin: exercise.repRange.min,
       repMax: exercise.repRange.max,
-      perSide: exercise.perSide,
+      perSide: isPerSide(exerciseId, progression[exerciseId].stepId),
       targetSets: exercise.sets,
       sets: [],
       goodTechnique: null,

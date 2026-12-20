@@ -32,6 +32,15 @@ describe('createSession', () => {
   })
 })
 
+describe('createSession per side', () => {
+  it('takes per-side counting from the current step', () => {
+    const state = setStepManually(initialProgressionState(NOW), 'band-squat', 'pistol', NOW)
+    const [squat, pushUp] = createSession({ id: 's', workoutId: 'A', progression: state, now: NOW }).exercises
+    expect(squat).toMatchObject({ exerciseId: 'band-squat', stepId: 'pistol', perSide: true })
+    expect(pushUp?.perSide).toBe(false)
+  })
+})
+
 describe('session recording', () => {
   it('records sets in order and rejects extra sets', () => {
     let session = newSession()

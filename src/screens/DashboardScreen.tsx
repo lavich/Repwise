@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, SectionTitle } from '@/components/ui/card'
 import { Sheet } from '@/components/ui/sheet'
-import { EXERCISES, stepLabel } from '@/domain/exercises'
+import { EXERCISES, isPerSide, stepLabel } from '@/domain/exercises'
 import { completedSessions, completedThisWeek, nextWorkoutId, WEEKLY_GOAL, WORKOUTS } from '@/domain/program'
 import type { WorkoutId } from '@/domain/types'
 import { pendingActionableSuggestions } from '@/domain/workoutFlow'
@@ -73,7 +73,7 @@ export function DashboardScreen({ onOpenHistory }: { onOpenHistory: () => void }
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium">{exercise.nameRu}</span>
                   <span className="tabular block text-[13px] text-muted">
-                    {exercise.sets} × {formatRepRange(exercise.repRange.min, exercise.repRange.max, exercise.perSide)}
+                    {exercise.sets} × {formatRepRange(exercise.repRange.min, exercise.repRange.max, isPerSide(exerciseId, stepId))}
                   </span>
                 </span>
                 <Badge tone="band" className="max-w-[45%] shrink-0 rounded-xl text-right leading-tight whitespace-normal">

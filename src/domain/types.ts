@@ -50,6 +50,7 @@ export interface LoadStep {
   id: string
   label: string
   bands: BandLevel[]
+  perSide?: boolean
 }
 
 export interface RepRange {
