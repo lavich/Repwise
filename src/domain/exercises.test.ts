@@ -55,14 +55,24 @@ describe('exercise catalog', () => {
     expect(EXERCISES['band-squat'].defaultStepId).toBe('L2')
   })
 
-  it('marks every one-arm and single-leg step as per side, and no other step of a two-sided exercise', () => {
-    const steps = EXERCISE_IDS.filter((id) => !EXERCISES[id].perSide).flatMap((id) =>
-      EXERCISES[id].loadSteps.map((step) => ({ id, step })),
+  it('marks exactly the one-arm and single-leg steps of two-sided exercises as per side', () => {
+    const perSideSteps = EXERCISE_IDS.filter((id) => !EXERCISES[id].perSide).flatMap((id) =>
+      EXERCISES[id].loadSteps.filter((step) => step.perSide).map((step) => `${id}:${step.id}`),
     )
-    for (const { id, step } of steps) {
-      const oneSided = /^(one-arm|single-leg|pistol)/.test(step.id) && !(id === 'sliding-leg-curl')
-      expect([id, step.id, step.perSide === true]).toEqual([id, step.id, oneSided])
-    }
+    const arm = (id: string) => ['L2', 'L3', 'L1+L3', 'L2+L3'].map((band) => `${id}:one-arm-${band}`)
+    expect(perSideSteps.sort()).toEqual(
+      [
+        ...['single-leg-chair', 'single-leg-support', 'pistol'].map((step) => `band-squat:${step}`),
+        ...['single-leg', 'single-leg-L1', 'single-leg-L2', 'single-leg-L3'].map((step) => `band-romanian-deadlift:${step}`),
+        ...arm('seated-band-row'),
+        ...arm('bent-over-band-row'),
+        ...arm('band-biceps-curl'),
+        ...arm('band-overhead-triceps-extension'),
+        'band-overhead-press:one-arm-L2',
+        'band-overhead-press:one-arm-L3',
+        'banded-glute-bridge:single-leg-L2',
+      ].sort(),
+    )
   })
 
   it('has no band on the bodyweight single-leg steps', () => {
@@ -78,7 +88,7 @@ describe('exercise catalog', () => {
     expect(isPerSide('band-squat', 'unknown')).toBe(false)
   })
 
-  it('ends the overhead press ladder of two-handed steps at L3 without band pairs', () => {
+  it('keeps the two-handed overhead press steps without band pairs', () => {
     expect(EXERCISES['band-overhead-press'].loadSteps.slice(0, 3).map((step) => step.id)).toEqual(['L1', 'L2', 'L3'])
   })
 

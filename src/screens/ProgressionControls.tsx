@@ -21,13 +21,15 @@ export function ProgressionControls({ exerciseId }: { exerciseId: ExerciseId }) 
         {exercise.loadSteps.map((step) => (
           <ChoiceRow key={step.id} selected={step.id === current} onClick={() => changeStep(exerciseId, step.id)}>
             <span className="block">{step.label}</span>
-            {step.bands.length > 0 && (
+            {(step.bands.length > 0 || step.perSide) && (
               <span className="block text-[13px] font-normal text-muted">
-                {step.bands.map((band) => `${band}: ${BAND_RANGES[band]}`).join(' + ')}
+                {[
+                  step.bands.length > 0 ? step.bands.map((band) => `${band}: ${BAND_RANGES[band]}`).join(' + ') : 'Без ленты',
+                  step.perSide ? 'повторы на каждую сторону' : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
               </span>
-            )}
-            {step.bands.length === 0 && step.perSide && (
-              <span className="block text-[13px] font-normal text-muted">Без ленты, повторы на каждую сторону</span>
             )}
           </ChoiceRow>
         ))}
