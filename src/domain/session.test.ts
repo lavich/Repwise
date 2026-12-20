@@ -40,6 +40,17 @@ describe('createSession per side', () => {
     expect(pushUp?.perSide).toBe(false)
   })
 
+  it.each([
+    ['A', 'seated-band-row', 'one-arm-L2'],
+    ['B', 'banded-glute-bridge', 'single-leg-L2'],
+  ] as const)('marks %s workout %s on %s per side', (workoutId, exerciseId, stepId) => {
+    const base = initialProgressionState(NOW)
+    const find = (progression: typeof base) =>
+      createSession({ id: 's', workoutId, progression, now: NOW }).exercises.find((e) => e.exerciseId === exerciseId)
+    expect(find(base)?.perSide).toBe(false)
+    expect(find(setStepManually(base, exerciseId, stepId, NOW))).toMatchObject({ stepId, perSide: true })
+  })
+
   it('keeps exercise-level per-side counting and leaves band steps two-sided', () => {
     const base = initialProgressionState(NOW)
     const squat = createSession({ id: 's', workoutId: 'A', progression: base, now: NOW }).exercises[0]

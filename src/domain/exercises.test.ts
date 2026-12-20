@@ -24,12 +24,12 @@ describe('exercise catalog', () => {
     'push-up': ['incline', 'floor', 'decline', 'band-L1', 'band-L2'],
     'seated-band-row': ['L1', 'L2', 'L3', 'L2+L3'],
     'band-romanian-deadlift': ['L1', 'L2', 'L3', 'L2+L3'],
-    'band-overhead-press': ['L1', 'L2'],
+    'band-overhead-press': ['L1', 'L2', 'L3'],
     'band-biceps-curl': ['L1', 'L2', 'L3'],
     'bulgarian-split-squat': ['split-squat', 'bulgarian', 'band-L1', 'band-L2', 'band-L3'],
     'bent-over-band-row': ['L1', 'L2', 'L3', 'L2+L3'],
     'banded-glute-bridge': ['L1', 'L2', 'L3', 'single-leg-L2'],
-    'band-overhead-triceps-extension': ['L1', 'L2'],
+    'band-overhead-triceps-extension': ['L1', 'L2', 'one-arm-L2', 'one-arm-L3', 'one-arm-L1+L3', 'one-arm-L2+L3'],
   }
 
   it.each(Object.entries(PREVIOUS_STEP_IDS))('%s keeps the step ids saved by earlier versions', (id, stepIds) => {
@@ -55,6 +55,32 @@ describe('exercise catalog', () => {
     expect(EXERCISES['band-squat'].defaultStepId).toBe('L2')
   })
 
+  it('marks exactly the one-arm and single-leg steps of two-sided exercises as per side', () => {
+    const perSideSteps = EXERCISE_IDS.filter((id) => !EXERCISES[id].perSide).flatMap((id) =>
+      EXERCISES[id].loadSteps.filter((step) => step.perSide).map((step) => `${id}:${step.id}`),
+    )
+    const arm = (id: string) => ['L2', 'L3', 'L1+L3', 'L2+L3'].map((band) => `${id}:one-arm-${band}`)
+    expect(perSideSteps.sort()).toEqual(
+      [
+        ...['single-leg-chair', 'single-leg-support', 'pistol'].map((step) => `band-squat:${step}`),
+        ...['single-leg', 'single-leg-L1', 'single-leg-L2', 'single-leg-L3'].map((step) => `band-romanian-deadlift:${step}`),
+        ...arm('seated-band-row'),
+        ...arm('bent-over-band-row'),
+        ...arm('band-biceps-curl'),
+        ...arm('band-overhead-triceps-extension'),
+        'band-overhead-press:one-arm-L2',
+        'band-overhead-press:one-arm-L3',
+        'banded-glute-bridge:single-leg-L2',
+      ].sort(),
+    )
+  })
+
+  it('has no band on the bodyweight single-leg steps', () => {
+    const steps = EXERCISES['band-romanian-deadlift'].loadSteps
+    expect(steps.find((step) => step.id === 'single-leg')?.bands).toEqual([])
+    expect(steps.find((step) => step.id === 'single-leg-L2')?.bands).toEqual(['L2'])
+  })
+
   it('counts reps per side by step, falling back to the exercise', () => {
     expect(isPerSide('band-squat', 'L2')).toBe(false)
     expect(isPerSide('band-squat', 'pistol')).toBe(true)
@@ -62,8 +88,8 @@ describe('exercise catalog', () => {
     expect(isPerSide('band-squat', 'unknown')).toBe(false)
   })
 
-  it('ends the overhead press at L3 without band pairs', () => {
-    expect(EXERCISES['band-overhead-press'].loadSteps.map((step) => step.id)).toEqual(['L1', 'L2', 'L3'])
+  it('keeps the two-handed overhead press steps without band pairs', () => {
+    expect(EXERCISES['band-overhead-press'].loadSteps.slice(0, 3).map((step) => step.id)).toEqual(['L1', 'L2', 'L3'])
   })
 
   it.each([
@@ -72,6 +98,11 @@ describe('exercise catalog', () => {
     ['banded-glute-bridge', ['L1', 'L2', 'L3', 'single-leg-L2', 'L1+L3', 'L2+L3']],
     ['band-overhead-triceps-extension', ['L2+L3', 'one-arm-L2', 'one-arm-L3', 'one-arm-L1+L3', 'one-arm-L2+L3']],
     ['band-squat', ['L2+L3', 'single-leg-chair', 'single-leg-support', 'pistol']],
+    ['seated-band-row', ['L2+L3', 'one-arm-L2', 'one-arm-L3', 'one-arm-L1+L3', 'one-arm-L2+L3']],
+    ['bent-over-band-row', ['L2+L3', 'one-arm-L2', 'one-arm-L3', 'one-arm-L1+L3', 'one-arm-L2+L3']],
+    ['band-biceps-curl', ['L2+L3', 'one-arm-L2', 'one-arm-L3', 'one-arm-L1+L3', 'one-arm-L2+L3']],
+    ['band-overhead-press', ['L3', 'one-arm-L2', 'one-arm-L3']],
+    ['band-romanian-deadlift', ['L2+L3', 'single-leg', 'single-leg-L1', 'single-leg-L2', 'single-leg-L3']],
   ] as const)('%s ends with its heaviest variants', (id, last) => {
     expect(EXERCISES[id].loadSteps.slice(-last.length).map((step) => step.id)).toEqual(last)
   })

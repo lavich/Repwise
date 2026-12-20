@@ -3,10 +3,22 @@ import type { BandLevel, Exercise, ExerciseId, LoadStep } from './types'
 // Ids list bands from the lightest, as saved by earlier versions; labels keep the given order, the strongest band first.
 const band = (...bands: BandLevel[]): LoadStep => ({ id: [...bands].sort().join('+'), label: bands.join('+'), bands })
 const variant = (id: string, label: string, ...bands: BandLevel[]): LoadStep => ({ id, label, bands })
-const singleSide = (id: string, label: string): LoadStep => ({ id, label, bands: [], perSide: true })
+const oneSide = (id: string, label: string, ...bands: BandLevel[]): LoadStep => ({ id, label, bands, perSide: true })
 
 // L1+L2 pulls about the same as L3, so only pairs with L3 extend the ladder.
 const BAND_LADDER = [band('L1'), band('L2'), band('L3'), band('L3', 'L1'), band('L3', 'L2')]
+
+const ONE_ARM_STEPS = [
+  oneSide('one-arm-L2', 'Одна рука с L2', 'L2'),
+  oneSide('one-arm-L3', 'Одна рука с L3', 'L3'),
+  oneSide('one-arm-L1+L3', 'Одна рука с L3+L1', 'L3', 'L1'),
+  oneSide('one-arm-L2+L3', 'Одна рука с L3+L2', 'L3', 'L2'),
+]
+
+const ONE_ARM_TIPS = [
+  'Одной рукой: все повторы одной рукой, затем другой; повторы считайте по слабой руке.',
+  'Анимация показывает вариант двумя руками — на ступенях одной рукой это лишь ориентир.',
+]
 
 const BAND_CHECK = 'Перед подходом проверьте ленту на надрывы и держите её подальше от лица.'
 const TWO_BANDS = 'Две ленты складывайте рядом и берите вместе, чтобы обе натягивались одинаково.'
@@ -24,9 +36,9 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     sets: 3,
     loadSteps: [
       ...BAND_LADDER,
-      singleSide('single-leg-chair', 'Одна нога на стул'),
-      singleSide('single-leg-support', 'Одна нога с опорой'),
-      singleSide('pistol', 'Пистолет'),
+      oneSide('single-leg-chair', 'Одна нога на стул'),
+      oneSide('single-leg-support', 'Одна нога с опорой'),
+      oneSide('pistol', 'Пистолет'),
     ],
     defaultStepId: 'L2',
     startingPosition:
@@ -82,14 +94,14 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     nameRu: 'Тяга ленты сидя',
     nameEn: 'Seated Band Row',
     muscles: { primary: ['lats', 'upper-back'], secondary: ['biceps'] },
-    summary: 'Горизонтальная тяга без креплений: лента обхватывает стопы.',
+    summary: 'Горизонтальная тяга без креплений: лента обхватывает стопы; после L3+L2 — тяга одной рукой.',
     repRange: { min: 10, max: 15 },
     perSide: false,
     sets: 3,
-    loadSteps: BAND_LADDER,
+    loadSteps: [...BAND_LADDER, ...ONE_ARM_STEPS],
     defaultStepId: 'L2',
     startingPosition:
-      'Сядьте на пол, ноги вперёд, колени слегка согнуты. Зацепите петлю за середину стоп. Намотайте ленту на кисти по одному обороту, чтобы при прямых руках она была слегка натянута.',
+      'Сядьте на пол, ноги вперёд, колени слегка согнуты. Зацепите петлю за середину стоп. Намотайте ленту на кисти по одному обороту, чтобы при прямых руках она была слегка натянута. Одной рукой: возьмите ленту одной кистью с тем же числом оборотов, вторая рука лежит на колене.',
     steps: [
       'Сведите лопатки и тяните кисти к низу живота.',
       'Задержитесь на секунду в конечной точке.',
@@ -99,6 +111,7 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     breathing: 'Выдох — при тяге, вдох — при возврате.',
     commonMistakes: ['Раскачивание корпусом.', 'Плечи поднимаются к ушам.', 'Быстрый возврат без контроля.'],
     tips: [
+      ...ONE_ARM_TIPS,
       'Каждый раз наматывайте ленту одинаково — иначе нагрузку разных тренировок не сравнить.',
       TWO_BANDS,
       BAND_CHECK,
@@ -109,37 +122,57 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     nameRu: 'Румынская тяга с лентой',
     nameEn: 'Band Romanian Deadlift',
     muscles: { primary: ['hamstrings', 'glutes'], secondary: ['lower-back'] },
-    summary: 'Наклон с прямой спиной: растягивает и нагружает заднюю поверхность бедра.',
+    summary: 'Наклон с прямой спиной: растягивает и нагружает заднюю поверхность бедра; после L3+L2 — тяга на одной ноге.',
     repRange: { min: 10, max: 15 },
     perSide: false,
     sets: 3,
-    loadSteps: BAND_LADDER,
+    loadSteps: [
+      ...BAND_LADDER,
+      oneSide('single-leg', 'Одна нога'),
+      oneSide('single-leg-L1', 'Одна нога с L1', 'L1'),
+      oneSide('single-leg-L2', 'Одна нога с L2', 'L2'),
+      oneSide('single-leg-L3', 'Одна нога с L3', 'L3'),
+    ],
     defaultStepId: 'L2',
     startingPosition:
-      'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмитесь за петлю и намотайте её на кисти по два оборота, чтобы в положении стоя лента была натянута.',
+      'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмитесь за петлю и намотайте её на кисти по два оборота, чтобы в положении стоя лента была натянута. На одной ноге: встаньте на опорную ногу, петля лежит под её стопой и держится обеими руками, свободная нога слегка согнута и стоит позади. Ступень «Одна нога» — без ленты, руки свободны.',
     steps: [
       'Слегка согните колени и отведите таз назад, опуская кисти вдоль ног.',
       'Опускайтесь, пока спина ровная и чувствуется растяжение задней поверхности бедра.',
       'Подайте таз вперёд и выпрямитесь, сжимая ягодицы.',
+      'На одной ноге вместо шагов 1–3: наклоняйтесь, пока свободная нога тянется назад как продолжение корпуса, таз остаётся ровным, и выпрямляйтесь. Выполните все повторы на одну ногу, затем на другую.',
     ],
     movement: 'Движение — в тазобедренном суставе, угол в коленях почти не меняется.',
     breathing: 'Вдох — при наклоне, выдох — при подъёме.',
     commonMistakes: ['Округление спины.', 'Приседание вместо наклона.', 'Переразгибание поясницы вверху.'],
-    tips: [FOOT_ANCHOR, 'Каждый раз наматывайте ленту одинаково.', TWO_BANDS, BAND_CHECK],
+    tips: [
+      'На одной ноге повторы считайте по слабой ноге; если теряете равновесие, придерживайтесь свободной рукой за опору.',
+      'Анимация показывает вариант на двух ногах — на ступенях на одной ноге это лишь ориентир.',
+      FOOT_ANCHOR,
+      'Каждый раз наматывайте ленту одинаково.',
+      TWO_BANDS,
+      BAND_CHECK,
+    ],
   },
   'band-overhead-press': {
     id: 'band-overhead-press',
     nameRu: 'Жим ленты над головой',
     nameEn: 'Band Overhead Press',
     muscles: { primary: ['front-delts'], secondary: ['side-delts', 'triceps', 'upper-back'] },
-    summary: 'Вертикальный жим стоя на ленте.',
+    summary: 'Вертикальный жим стоя на ленте; после L3 — жим одной рукой.',
     repRange: { min: 8, max: 12 },
     perSide: false,
     sets: 3,
-    loadSteps: [band('L1'), band('L2'), band('L3')],
+    loadSteps: [
+      band('L1'),
+      band('L2'),
+      band('L3'),
+      oneSide('one-arm-L2', 'Одна рука с L2', 'L2'),
+      oneSide('one-arm-L3', 'Одна рука с L3', 'L3'),
+    ],
     defaultStepId: 'L1',
     startingPosition:
-      'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмите петлю у плеч ладонями вперёд: лента идёт снаружи от предплечий.',
+      'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмите петлю у плеч ладонями вперёд: лента идёт снаружи от предплечий. Одной рукой: возьмите ленту одной кистью у плеча, вторая рука свободна.',
     steps: [
       'Выжмите кисти вверх до прямых рук над головой.',
       'Медленно опустите к плечам.',
@@ -147,27 +180,27 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     movement: 'Пресс и ягодицы напряжены, поясница не прогибается.',
     breathing: 'Выдох — при жиме, вдох — при опускании.',
     commonMistakes: ['Прогиб в пояснице.', 'Жим вперёд, а не вверх.', 'Неполное выпрямление рук.'],
-    tips: [FOOT_ANCHOR, TWO_BANDS, BAND_CHECK],
+    tips: [...ONE_ARM_TIPS, FOOT_ANCHOR, TWO_BANDS, BAND_CHECK],
   },
   'band-biceps-curl': {
     id: 'band-biceps-curl',
     nameRu: 'Сгибания рук с лентой',
     nameEn: 'Band Biceps Curl',
     muscles: { primary: ['biceps'], secondary: [] },
-    summary: 'Изолирующее упражнение на сгибатели рук.',
+    summary: 'Изолирующее упражнение на сгибатели рук; после L3+L2 — сгибания одной рукой.',
     repRange: { min: 10, max: 15 },
     perSide: false,
     sets: 3,
     restSeconds: 60,
-    loadSteps: BAND_LADDER,
+    loadSteps: [...BAND_LADDER, ...ONE_ARM_STEPS],
     defaultStepId: 'L1',
     startingPosition:
-      'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмите петлю ладонями вперёд и намотайте на кисти по два оборота, чтобы при опущенных руках лента была натянута.',
+      'Встаньте на ленту серединой стоп, стопы на ширине таза. Возьмите петлю ладонями вперёд и намотайте на кисти по два оборота, чтобы при опущенных руках лента была натянута. Одной рукой: возьмите ленту одной кистью с тем же числом оборотов, вторая рука свободна.',
     steps: ['Согните руки, поднимая кисти к плечам.', 'Медленно опустите до почти прямых рук.'],
     movement: 'Локти прижаты к корпусу и не уходят вперёд.',
     breathing: 'Выдох — при сгибании, вдох — при опускании.',
     commonMistakes: ['Раскачивание корпусом.', 'Локти уходят вперёд.', 'Быстрое опускание.'],
-    tips: ['Каждый раз наматывайте ленту одинаково.', TWO_BANDS, BAND_CHECK],
+    tips: [...ONE_ARM_TIPS, 'Каждый раз наматывайте ленту одинаково.', TWO_BANDS, BAND_CHECK],
   },
   'calf-raise': {
     id: 'calf-raise',
@@ -259,14 +292,14 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     nameRu: 'Тяга ленты в наклоне',
     nameEn: 'Bent-over Band Row',
     muscles: { primary: ['lats', 'upper-back'], secondary: ['biceps', 'lower-back'] },
-    summary: 'Тяга к поясу в наклоне, стоя на ленте.',
+    summary: 'Тяга к поясу в наклоне, стоя на ленте; после L3+L2 — тяга одной рукой.',
     repRange: { min: 10, max: 15 },
     perSide: false,
     sets: 3,
-    loadSteps: BAND_LADDER,
+    loadSteps: [...BAND_LADDER, ...ONE_ARM_STEPS],
     defaultStepId: 'L2',
     startingPosition:
-      'Встаньте на ленту серединой стоп, стопы на ширине плеч. Наклонитесь вперёд с ровной спиной примерно на 45°. Намотайте ленту на кисти по два оборота, чтобы при опущенных руках она была натянута.',
+      'Встаньте на ленту серединой стоп, стопы на ширине плеч. Наклонитесь вперёд с ровной спиной примерно на 45°. Намотайте ленту на кисти по два оборота, чтобы при опущенных руках она была натянута. Одной рукой: возьмите ленту одной кистью с тем же числом оборотов, свободной рукой обопритесь о бедро.',
     steps: [
       'Сведите лопатки и тяните кисти к поясу.',
       'Задержитесь на секунду.',
@@ -275,7 +308,7 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     movement: 'Угол наклона не меняется, локти идут назад вдоль корпуса.',
     breathing: 'Выдох — при тяге, вдох — при опускании.',
     commonMistakes: ['Выпрямление корпуса во время тяги.', 'Округление спины.', 'Рывки.'],
-    tips: [FOOT_ANCHOR, 'Каждый раз наматывайте ленту одинаково.', TWO_BANDS, BAND_CHECK],
+    tips: [...ONE_ARM_TIPS, FOOT_ANCHOR, 'Каждый раз наматывайте ленту одинаково.', TWO_BANDS, BAND_CHECK],
   },
   'sliding-leg-curl': {
     id: 'sliding-leg-curl',
@@ -340,7 +373,7 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
       band('L1'),
       band('L2'),
       band('L3'),
-      variant('single-leg-L2', 'Одна нога с L2', 'L2'),
+      oneSide('single-leg-L2', 'Одна нога с L2', 'L2'),
       band('L3', 'L1'),
       band('L3', 'L2'),
     ],
@@ -355,7 +388,12 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     movement: 'Таз поднимают ягодицы, а не поясница.',
     breathing: 'Выдох — при подъёме, вдох — при опускании.',
     commonMistakes: ['Прогиб в пояснице.', 'Колени разваливаются в стороны.', 'Нет паузы вверху.'],
-    tips: ['На одной ноге вторая нога выпрямлена.', TWO_BANDS, BAND_CHECK],
+    tips: [
+      'На одной ноге вторая нога выпрямлена; все повторы на одну ногу, затем на другую, повторы считайте по слабой ноге.',
+      'Анимация показывает вариант на двух ногах — на ступени на одной ноге это лишь ориентир.',
+      TWO_BANDS,
+      BAND_CHECK,
+    ],
   },
   'band-overhead-triceps-extension': {
     id: 'band-overhead-triceps-extension',
@@ -367,13 +405,7 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     perSide: false,
     sets: 3,
     restSeconds: 60,
-    loadSteps: [
-      ...BAND_LADDER,
-      variant('one-arm-L2', 'Одна рука с L2', 'L2'),
-      variant('one-arm-L3', 'Одна рука с L3', 'L3'),
-      variant('one-arm-L1+L3', 'Одна рука с L3+L1', 'L3', 'L1'),
-      variant('one-arm-L2+L3', 'Одна рука с L3+L2', 'L3', 'L2'),
-    ],
+    loadSteps: [...BAND_LADDER, ...ONE_ARM_STEPS],
     defaultStepId: 'L1',
     startingPosition:
       'Встаньте одной стопой на конец ленты, другую ногу поставьте вперёд. Возьмите противоположный конец обеими руками за головой, локти направлены вверх. Одной рукой: возьмите конец ленты одной кистью за головой, локоть направлен вверх.',
@@ -381,7 +413,7 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     movement: 'Локти неподвижны и направлены вверх, движутся только предплечья.',
     breathing: 'Выдох — при разгибании, вдох — при сгибании.',
     commonMistakes: ['Локти расходятся в стороны.', 'Прогиб в пояснице.'],
-    tips: ['Одной рукой: подход на каждую руку, повторы считайте по слабой руке.', FOOT_ANCHOR, TWO_BANDS, BAND_CHECK],
+    tips: [...ONE_ARM_TIPS, FOOT_ANCHOR, TWO_BANDS, BAND_CHECK],
   },
   'dead-bug': {
     id: 'dead-bug',
