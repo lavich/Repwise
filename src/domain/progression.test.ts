@@ -136,6 +136,14 @@ describe('applying suggestions', () => {
     expect(applySuggestion(state, suggestion, NOW)['band-squat'].stepId).toBe('L3')
   })
 
+  it('steps back from the first single-leg step and stops at the pistol', () => {
+    const squat = (stepId: string, reps: number[]) => ({ ...performed('band-squat', stepId, reps), perSide: true })
+    const [back] = suggestProgression({ ...session, exercises: [squat('single-leg-chair', [4, 3, 3])] })
+    expect(back).toMatchObject({ currentStepId: 'single-leg-chair', proposedStepId: 'L2+L3' })
+    const [top] = suggestProgression({ ...session, exercises: [squat('pistol', [12, 12, 12])] })
+    expect(top).toMatchObject({ currentStepId: 'pistol', proposedStepId: 'pistol' })
+  })
+
   it('lets the user pick any step manually', () => {
     const next = setStepManually(initialProgressionState(NOW), 'bent-over-band-row', 'L2+L3', NOW)
     expect(next['bent-over-band-row'].stepId).toBe('L2+L3')

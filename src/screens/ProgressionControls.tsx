@@ -26,6 +26,9 @@ export function ProgressionControls({ exerciseId }: { exerciseId: ExerciseId }) 
                 {step.bands.map((band) => `${band}: ${BAND_RANGES[band]}`).join(' + ')}
               </span>
             )}
+            {step.bands.length === 0 && step.perSide && (
+              <span className="block text-[13px] font-normal text-muted">Без ленты, повторы на каждую сторону</span>
+            )}
           </ChoiceRow>
         ))}
       </div>

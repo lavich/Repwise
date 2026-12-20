@@ -45,6 +45,7 @@ export interface ExerciseHistoryEntry {
   targetSets: number
   repMin: number
   repMax: number
+  perSide: boolean
   reps: number[]
   totalReps: number
   skipped?: ExerciseSkip
@@ -61,6 +62,7 @@ export function exerciseHistory(sessions: readonly WorkoutSession[], exerciseId:
         targetSets: e.targetSets,
         repMin: e.repMin,
         repMax: e.repMax,
+        perSide: e.perSide,
         reps: e.sets.map((set) => set.completedReps),
         totalReps: e.sets.reduce((sum, set) => sum + set.completedReps, 0),
         skipped: e.skipped,

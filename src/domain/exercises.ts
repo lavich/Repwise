@@ -3,6 +3,7 @@ import type { BandLevel, Exercise, ExerciseId, LoadStep } from './types'
 // Ids list bands from the lightest, as saved by earlier versions; labels keep the given order, the strongest band first.
 const band = (...bands: BandLevel[]): LoadStep => ({ id: [...bands].sort().join('+'), label: bands.join('+'), bands })
 const variant = (id: string, label: string, ...bands: BandLevel[]): LoadStep => ({ id, label, bands })
+const singleSide = (id: string, label: string): LoadStep => ({ id, label, bands: [], perSide: true })
 
 // L1+L2 pulls about the same as L3, so only pairs with L3 extend the ladder.
 const BAND_LADDER = [band('L1'), band('L2'), band('L3'), band('L3', 'L1'), band('L3', 'L2')]
@@ -17,23 +18,35 @@ export const EXERCISES: Record<ExerciseId, Exercise> = {
     nameRu: 'Приседания с лентой',
     nameEn: 'Banded Squat',
     muscles: { primary: ['quads', 'glutes'], secondary: ['adductors', 'lower-back'] },
-    summary: 'Базовое упражнение на ноги: лента нагружает подъём из приседа.',
+    summary: 'Базовое упражнение на ноги: лента нагружает подъём из приседа, после L3+L2 — приседания на одной ноге без ленты.',
     repRange: { min: 8, max: 12 },
     perSide: false,
     sets: 3,
-    loadSteps: BAND_LADDER,
+    loadSteps: [
+      ...BAND_LADDER,
+      singleSide('single-leg-chair', 'Одна нога на стул'),
+      singleSide('single-leg-support', 'Одна нога с опорой'),
+      singleSide('pistol', 'Пистолет'),
+    ],
     defaultStepId: 'L2',
     startingPosition:
-      'Встаньте на ленту серединой стоп, стопы на ширине плеч. Заведите верхнюю часть петли за голову на верх спины, кисти держат ленту у плеч. В верхней точке лента должна быть слегка натянута — если провисает, поставьте стопы шире.',
+      'Встаньте на ленту серединой стоп, стопы на ширине плеч. Заведите верхнюю часть петли за голову на верх спины, кисти держат ленту у плеч. В верхней точке лента должна быть слегка натянута — если провисает, поставьте стопы шире. Ступени на одной ноге — без ленты: встаньте на одну ногу, вторая вытянута вперёд. На стул — спиной к устойчивому стулу, с опорой — рядом с косяком или столом, пистолет — без опоры.',
     steps: [
       'Отведите таз назад и опуститесь до параллели бёдер с полом или чуть ниже.',
       'Колени идут по направлению носков, спина ровная.',
       'Мощно поднимитесь через всю стопу до полного выпрямления.',
+      'Вместо шагов 1–3 на одной ноге: опускайтесь, пока не коснётесь стула (в пистолете — до полного приседа), и вставайте без толчка второй ногой. Выполните все повторы на одну ногу, затем на другую.',
     ],
     movement: 'Вниз — 2–3 секунды под контролем, вверх — быстрее. Пятки не отрываются от пола.',
     breathing: 'Вдох — при опускании, выдох — при подъёме.',
     commonMistakes: ['Колени сводятся внутрь.', 'Округление спины внизу.', 'Неполная амплитуда.'],
-    tips: [FOOT_ANCHOR, TWO_BANDS, BAND_CHECK],
+    tips: [
+      'На ступенях на одной ноге повторы считайте по слабой ноге, колено идёт по направлению носка, а рукой опирайтесь только для равновесия.',
+      'Анимация показывает присед на двух ногах с лентой — на ступенях на одной ноге это лишь ориентир.',
+      FOOT_ANCHOR,
+      TWO_BANDS,
+      BAND_CHECK,
+    ],
   },
   'push-up': {
     id: 'push-up',
@@ -405,6 +418,10 @@ export function findStep(exerciseId: ExerciseId, stepId: string): LoadStep | und
 
 export function stepIndex(exerciseId: ExerciseId, stepId: string): number {
   return EXERCISES[exerciseId].loadSteps.findIndex((step) => step.id === stepId)
+}
+
+export function isPerSide(exerciseId: ExerciseId, stepId: string): boolean {
+  return findStep(exerciseId, stepId)?.perSide ?? EXERCISES[exerciseId].perSide
 }
 
 export function stepLabel(exerciseId: ExerciseId, stepId: string): string {

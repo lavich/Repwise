@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EXERCISES } from './exercises'
+import { EXERCISES, isPerSide } from './exercises'
 import { BAND_LEVELS, EXERCISE_IDS, type ExerciseId } from './types'
 
 describe('exercise catalog', () => {
@@ -48,6 +48,20 @@ describe('exercise catalog', () => {
     expect(EXERCISES[id].loadSteps.slice(0, 5).map((step) => step.id)).toEqual(['L1', 'L2', 'L3', 'L1+L3', 'L2+L3'])
   })
 
+  it('adds single-leg squats without bands after the band ladder', () => {
+    const steps = EXERCISES['band-squat'].loadSteps
+    expect(steps.map((step) => step.id).slice(0, 5)).toEqual(['L1', 'L2', 'L3', 'L1+L3', 'L2+L3'])
+    expect(steps.slice(5).every((step) => step.bands.length === 0 && step.perSide === true)).toBe(true)
+    expect(EXERCISES['band-squat'].defaultStepId).toBe('L2')
+  })
+
+  it('counts reps per side by step, falling back to the exercise', () => {
+    expect(isPerSide('band-squat', 'L2')).toBe(false)
+    expect(isPerSide('band-squat', 'pistol')).toBe(true)
+    expect(isPerSide('bulgarian-split-squat', 'bulgarian')).toBe(true)
+    expect(isPerSide('band-squat', 'unknown')).toBe(false)
+  })
+
   it('ends the overhead press at L3 without band pairs', () => {
     expect(EXERCISES['band-overhead-press'].loadSteps.map((step) => step.id)).toEqual(['L1', 'L2', 'L3'])
   })
@@ -57,6 +71,7 @@ describe('exercise catalog', () => {
     ['bulgarian-split-squat', ['band-L1', 'band-L2', 'band-L3', 'band-L1+L3', 'band-L2+L3']],
     ['banded-glute-bridge', ['L1', 'L2', 'L3', 'single-leg-L2', 'L1+L3', 'L2+L3']],
     ['band-overhead-triceps-extension', ['L2+L3', 'one-arm-L2', 'one-arm-L3', 'one-arm-L1+L3', 'one-arm-L2+L3']],
+    ['band-squat', ['L2+L3', 'single-leg-chair', 'single-leg-support', 'pistol']],
   ] as const)('%s ends with its heaviest variants', (id, last) => {
     expect(EXERCISES[id].loadSteps.slice(-last.length).map((step) => step.id)).toEqual(last)
   })

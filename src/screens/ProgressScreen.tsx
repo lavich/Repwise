@@ -167,7 +167,7 @@ function Overview() {
                           {h.reps.join(' · ')}
                           <span className="font-normal text-muted">
                             {' '}
-                            / {formatRepRange(h.repMin, h.repMax, EXERCISES[exerciseId].perSide)} · {stepLabel(exerciseId, h.stepId)}
+                            / {formatRepRange(h.repMin, h.repMax, h.perSide)} · {stepLabel(exerciseId, h.stepId)}
                           </span>
                         </span>
                       )}
