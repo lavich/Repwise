@@ -7,7 +7,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { Badge } from '@/components/ui/badge'
 import { Card, SectionTitle } from '@/components/ui/card'
 import { Sheet } from '@/components/ui/sheet'
-import { EXERCISES, stepLabel } from '@/domain/exercises'
+import { EXERCISES, isPerSide, stepLabel } from '@/domain/exercises'
 import { WORKOUTS } from '@/domain/program'
 import type { ExerciseId } from '@/domain/types'
 import { formatTarget } from '@/lib/format'
@@ -63,7 +63,7 @@ export function LibraryScreen() {
               <p className="mt-1 text-base leading-snug">{exercise.summary}</p>
               <p className="tabular text-[15px]">
                 <span className="text-muted">Подходы и повторы:</span>{' '}
-                {formatTarget(exercise.sets, exercise.repRange.min, exercise.repRange.max, exercise.perSide)}
+                {formatTarget(exercise.sets, exercise.repRange.min, exercise.repRange.max, isPerSide(exercise.id, data.progression[exercise.id].stepId))}
               </p>
             </div>
             <div className="space-y-3">

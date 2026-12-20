@@ -39,6 +39,14 @@ describe('createSession per side', () => {
     expect(squat).toMatchObject({ exerciseId: 'band-squat', stepId: 'pistol', perSide: true })
     expect(pushUp?.perSide).toBe(false)
   })
+
+  it('keeps exercise-level per-side counting and leaves band steps two-sided', () => {
+    const base = initialProgressionState(NOW)
+    const squat = createSession({ id: 's', workoutId: 'A', progression: base, now: NOW }).exercises[0]
+    expect(squat).toMatchObject({ stepId: 'L2', perSide: false })
+    const bulgarian = createSession({ id: 's', workoutId: 'B', progression: base, now: NOW }).exercises[0]
+    expect(bulgarian).toMatchObject({ exerciseId: 'bulgarian-split-squat', perSide: true })
+  })
 })
 
 describe('session recording', () => {

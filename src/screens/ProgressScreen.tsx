@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, SectionTitle } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
-import { EXERCISES, isPerSide, stepLabel } from '@/domain/exercises'
+import { EXERCISES, stepLabel } from '@/domain/exercises'
 import { WORKOUTS } from '@/domain/program'
 import { sessionVolume } from '@/domain/session'
 import { exerciseHistory, finishedSessions, loadLevel, rankedMuscleLoad, rpeSeries, sessionDays, volumeSeries, weeklyMuscleSets } from '@/domain/stats'
@@ -167,7 +167,7 @@ function Overview() {
                           {h.reps.join(' · ')}
                           <span className="font-normal text-muted">
                             {' '}
-                            / {formatRepRange(h.repMin, h.repMax, isPerSide(exerciseId, h.stepId))} · {stepLabel(exerciseId, h.stepId)}
+                            / {formatRepRange(h.repMin, h.repMax, h.perSide)} · {stepLabel(exerciseId, h.stepId)}
                           </span>
                         </span>
                       )}
